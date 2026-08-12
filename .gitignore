@@ -1,0 +1,38 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Go build cache
+*.test
+*.out
+coverage.html
+coverage.out
+
+# Environment variables — NEVER commit .env
+.env
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Dependency directories (managed by Go modules)
+vendor/
+
+# Air (live reload tool) temp files
+tmp/
+
+# Swagger generated docs
+docs/swagger.json
+docs/swagger.yaml
+docs/docs.go
