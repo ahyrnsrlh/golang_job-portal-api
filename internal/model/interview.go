@@ -2,7 +2,6 @@ package model
 
 import "time"
 
-// InterviewType represents how the interview is conducted.
 type InterviewType string
 
 const (
@@ -10,7 +9,6 @@ const (
 	InterviewTypeOffline InterviewType = "offline"
 )
 
-// InterviewStatus represents the current state of a scheduled interview.
 type InterviewStatus string
 
 const (
@@ -19,10 +17,6 @@ const (
 	InterviewStatusCancelled InterviewStatus = "cancelled"
 )
 
-// Interview represents the interviews table.
-// An interview always belongs to an Application.
-// If the Application is deleted, its interviews should also be cleaned up
-// (enforced via ON DELETE CASCADE in the migration or GORM's constraint tag).
 type Interview struct {
 	ID            uint            `gorm:"primaryKey;autoIncrement" json:"id"`
 	ApplicationID uint            `gorm:"not null;index" json:"application_id"`
@@ -33,8 +27,5 @@ type Interview struct {
 	Status        InterviewStatus `gorm:"type:enum('scheduled','completed','cancelled');default:'scheduled';not null" json:"status"`
 	CreatedAt     time.Time       `json:"created_at"`
 	UpdatedAt     time.Time       `json:"updated_at"`
-
-	// Belongs to Application
-	// constraint:OnDelete:CASCADE → deleting an application deletes its interviews
-	Application Application `gorm:"foreignKey:ApplicationID;constraint:OnDelete:CASCADE" json:"application,omitempty"`
+	Application   Application     `gorm:"foreignKey:ApplicationID;constraint:OnDelete:CASCADE" json:"application,omitempty"`
 }

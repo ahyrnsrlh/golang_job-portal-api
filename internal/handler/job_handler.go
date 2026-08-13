@@ -11,7 +11,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// JobHandler handles all job-related HTTP requests.
 type JobHandler struct {
 	jobService service.JobService
 }
@@ -20,11 +19,7 @@ func NewJobHandler(jobService service.JobService) *JobHandler {
 	return &JobHandler{jobService: jobService}
 }
 
-// GetAll handles GET /api/v1/jobs
-// Supports: ?search=engineer&status=open&employment_type=full_time&company_id=1&location=jakarta
-//           &page=1&limit=10&sort=created_at&order=desc
 func (h *JobHandler) GetAll(c *gin.Context) {
-	// Parse company_id filter from query string
 	var companyID uint
 	if cidStr := c.Query("company_id"); cidStr != "" {
 		if cid, err := strconv.ParseUint(cidStr, 10, 64); err == nil {
@@ -60,7 +55,6 @@ func (h *JobHandler) GetAll(c *gin.Context) {
 	})
 }
 
-// GetByID handles GET /api/v1/jobs/:id
 func (h *JobHandler) GetByID(c *gin.Context) {
 	id, err := parseUintParam(c, "id")
 	if err != nil {
@@ -81,7 +75,6 @@ func (h *JobHandler) GetByID(c *gin.Context) {
 	response.Success(c, "job retrieved successfully", job)
 }
 
-// Create handles POST /api/v1/jobs (admin only)
 func (h *JobHandler) Create(c *gin.Context) {
 	var req dto.CreateJobRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -106,7 +99,6 @@ func (h *JobHandler) Create(c *gin.Context) {
 	response.Created(c, "job created successfully", job)
 }
 
-// Update handles PUT /api/v1/jobs/:id (admin only)
 func (h *JobHandler) Update(c *gin.Context) {
 	id, err := parseUintParam(c, "id")
 	if err != nil {
@@ -137,7 +129,6 @@ func (h *JobHandler) Update(c *gin.Context) {
 	response.Success(c, "job updated successfully", job)
 }
 
-// Delete handles DELETE /api/v1/jobs/:id (admin only)
 func (h *JobHandler) Delete(c *gin.Context) {
 	id, err := parseUintParam(c, "id")
 	if err != nil {

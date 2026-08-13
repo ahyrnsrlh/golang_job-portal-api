@@ -1,7 +1,5 @@
 package dto
 
-// ─── Company Request DTOs ──────────────────────────────────────────────────────
-
 type CreateCompanyRequest struct {
 	Name        string `json:"name" validate:"required,min=2,max=255"`
 	Description string `json:"description" validate:"max=5000"`
@@ -16,8 +14,6 @@ type UpdateCompanyRequest struct {
 	Location    string `json:"location" validate:"max=255"`
 }
 
-// ─── Company Response DTOs ─────────────────────────────────────────────────────
-
 type CompanyResponse struct {
 	ID          uint   `json:"id"`
 	Name        string `json:"name"`
@@ -28,11 +24,7 @@ type CompanyResponse struct {
 	UpdatedAt   string `json:"updated_at"`
 }
 
-// ─── Company Filter ────────────────────────────────────────────────────────────
-
-// CompanyFilter holds search/filter params for listing companies.
-// Extracted from query string: ?search=google&location=jakarta
 type CompanyFilter struct {
-	Search   string // search by name
-	Location string // filter by location
+	Search   string
+	Location string
 }

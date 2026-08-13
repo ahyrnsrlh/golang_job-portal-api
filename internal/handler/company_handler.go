@@ -11,7 +11,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// CompanyHandler handles all company-related HTTP requests.
 type CompanyHandler struct {
 	companyService service.CompanyService
 }
@@ -20,8 +19,6 @@ func NewCompanyHandler(companyService service.CompanyService) *CompanyHandler {
 	return &CompanyHandler{companyService: companyService}
 }
 
-// GetAll handles GET /api/v1/companies
-// Query params: ?search=google&location=jakarta&page=1&limit=10&sort=name&order=asc
 func (h *CompanyHandler) GetAll(c *gin.Context) {
 	filter := dto.CompanyFilter{
 		Search:   c.Query("search"),
@@ -35,7 +32,6 @@ func (h *CompanyHandler) GetAll(c *gin.Context) {
 		return
 	}
 
-	// Calculate total pages — use integer ceiling division
 	totalPages := int(total) / pagination.Limit
 	if int(total)%pagination.Limit != 0 {
 		totalPages++
@@ -49,7 +45,6 @@ func (h *CompanyHandler) GetAll(c *gin.Context) {
 	})
 }
 
-// GetByID handles GET /api/v1/companies/:id
 func (h *CompanyHandler) GetByID(c *gin.Context) {
 	id, err := parseUintParam(c, "id")
 	if err != nil {
@@ -70,7 +65,6 @@ func (h *CompanyHandler) GetByID(c *gin.Context) {
 	response.Success(c, "company retrieved successfully", company)
 }
 
-// Create handles POST /api/v1/companies (admin only)
 func (h *CompanyHandler) Create(c *gin.Context) {
 	var req dto.CreateCompanyRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -91,7 +85,6 @@ func (h *CompanyHandler) Create(c *gin.Context) {
 	response.Created(c, "company created successfully", company)
 }
 
-// Update handles PUT /api/v1/companies/:id (admin only)
 func (h *CompanyHandler) Update(c *gin.Context) {
 	id, err := parseUintParam(c, "id")
 	if err != nil {
@@ -122,7 +115,6 @@ func (h *CompanyHandler) Update(c *gin.Context) {
 	response.Success(c, "company updated successfully", company)
 }
 
-// Delete handles DELETE /api/v1/companies/:id (admin only)
 func (h *CompanyHandler) Delete(c *gin.Context) {
 	id, err := parseUintParam(c, "id")
 	if err != nil {
@@ -142,8 +134,6 @@ func (h *CompanyHandler) Delete(c *gin.Context) {
 	response.Success(c, "company deleted successfully", nil)
 }
 
-// parseUintParam extracts a named URL parameter and converts it to uint.
-// Returns an error if the parameter is missing, zero, or not a valid number.
 func parseUintParam(c *gin.Context, param string) (uint, error) {
 	val, err := strconv.ParseUint(c.Param(param), 10, 64)
 	if err != nil || val == 0 {

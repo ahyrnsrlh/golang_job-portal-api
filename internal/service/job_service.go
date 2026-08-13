@@ -12,7 +12,6 @@ import (
 
 var ErrJobNotFound = errors.New("job not found")
 
-// JobService defines business logic for job management.
 type JobService interface {
 	GetAll(filter dto.JobFilter, pagination dto.PaginationQuery) ([]dto.JobResponse, int64, error)
 	GetByID(id uint) (*dto.JobResponse, error)
@@ -59,7 +58,6 @@ func (s *jobService) GetByID(id uint) (*dto.JobResponse, error) {
 }
 
 func (s *jobService) Create(req *dto.CreateJobRequest) (*dto.JobResponse, error) {
-	// Validate that the company exists before creating the job
 	company, err := s.companyRepo.FindByID(req.CompanyID)
 	if err != nil {
 		return nil, fmt.Errorf("validating company: %w", err)
@@ -68,7 +66,6 @@ func (s *jobService) Create(req *dto.CreateJobRequest) (*dto.JobResponse, error)
 		return nil, ErrCompanyNotFound
 	}
 
-	// Default status to "draft" if not specified
 	status := model.JobStatusDraft
 	if req.Status != "" {
 		status = model.JobStatus(req.Status)
@@ -89,7 +86,6 @@ func (s *jobService) Create(req *dto.CreateJobRequest) (*dto.JobResponse, error)
 		return nil, fmt.Errorf("creating job: %w", err)
 	}
 
-	// Reload with company preloaded for the response
 	return s.GetByID(job.ID)
 }
 
@@ -102,7 +98,6 @@ func (s *jobService) Update(id uint, req *dto.UpdateJobRequest) (*dto.JobRespons
 		return nil, ErrJobNotFound
 	}
 
-	// Selective update — only apply non-empty fields from the request
 	if req.Title != "" {
 		job.Title = req.Title
 	}
@@ -143,8 +138,6 @@ func (s *jobService) Delete(id uint) error {
 	return s.jobRepo.Delete(id)
 }
 
-// toJobResponse maps a model.Job to dto.JobResponse.
-// If the Company was preloaded (Company.ID > 0), it maps that too.
 func toJobResponse(j *model.Job) *dto.JobResponse {
 	resp := &dto.JobResponse{
 		ID:             j.ID,
@@ -160,7 +153,6 @@ func toJobResponse(j *model.Job) *dto.JobResponse {
 		UpdatedAt:      j.UpdatedAt.Format(time.RFC3339),
 	}
 
-	// Only include company if it was preloaded
 	if j.Company.ID > 0 {
 		resp.Company = toCompanyResponse(&j.Company)
 	}

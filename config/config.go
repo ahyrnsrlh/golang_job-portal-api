@@ -9,12 +9,6 @@ import (
 	"github.com/joho/godotenv"
 )
 
-// AppConfig holds all configuration values loaded from environment variables.
-//
-// Go concept: A struct is similar to a PHP class with only public properties,
-// or a plain object in JavaScript. It groups related data together.
-// Unlike PHP/JS objects, Go structs have no methods by default — you add
-// methods explicitly if needed.
 type AppConfig struct {
 	AppEnv  string
 	AppPort string
@@ -29,16 +23,7 @@ type AppConfig struct {
 	DBName     string
 }
 
-// Load reads .env (if it exists) and returns a populated AppConfig.
-//
-// Go concept: Functions return multiple values. Here we return (*AppConfig, error).
-// This is Go's standard way of signaling that something can fail — there are no
-// exceptions. The caller MUST check the error. Ignoring errors is a common
-// beginner mistake.
 func Load() (*AppConfig, error) {
-	// godotenv.Load reads the .env file and sets environment variables.
-	// If .env does not exist (e.g., in production where env vars are injected
-	// by the platform), we don't treat that as a fatal error.
 	if err := godotenv.Load(); err != nil {
 		log.Println("No .env file found, reading configuration from system environment variables")
 	}
@@ -62,7 +47,6 @@ func Load() (*AppConfig, error) {
 		DBName:     getEnv("DB_NAME", "job_application_db"),
 	}
 
-	// Validate that critical secrets are not empty in non-development environments.
 	if cfg.AppEnv != "development" && cfg.JWTSecret == "" {
 		return nil, fmt.Errorf("JWT_SECRET must be set in non-development environments")
 	}
@@ -70,13 +54,6 @@ func Load() (*AppConfig, error) {
 	return cfg, nil
 }
 
-// getEnv is a small helper that returns the environment variable value
-// or a fallback default if it is not set.
-//
-// Go concept: This is a package-private function (lowercase first letter).
-// In Go, visibility is controlled by casing:
-//   - Uppercase (exported): accessible from other packages, like PHP's public
-//   - Lowercase (unexported): only accessible within the same package, like PHP's private
 func getEnv(key, fallback string) string {
 	if value, ok := os.LookupEnv(key); ok {
 		return value

@@ -12,7 +12,6 @@ import (
 
 var ErrCompanyNotFound = errors.New("company not found")
 
-// CompanyService defines business logic for company management.
 type CompanyService interface {
 	GetAll(filter dto.CompanyFilter, pagination dto.PaginationQuery) ([]dto.CompanyResponse, int64, error)
 	GetByID(id uint) (*dto.CompanyResponse, error)
@@ -35,10 +34,6 @@ func (s *companyService) GetAll(filter dto.CompanyFilter, pagination dto.Paginat
 		return nil, 0, fmt.Errorf("fetching companies: %w", err)
 	}
 
-	// Map models to response DTOs
-	// Go concept: make([]T, 0) creates an empty non-nil slice.
-	// Returning nil vs empty slice matters in JSON: nil encodes as `null`,
-	// empty slice encodes as `[]`. We always want `[]` for list endpoints.
 	result := make([]dto.CompanyResponse, 0, len(companies))
 	for _, c := range companies {
 		result = append(result, *toCompanyResponse(&c))
@@ -82,9 +77,6 @@ func (s *companyService) Update(id uint, req *dto.UpdateCompanyRequest) (*dto.Co
 		return nil, ErrCompanyNotFound
 	}
 
-	// Selective update: only overwrite fields that were provided in the request.
-	// This is the "PATCH semantics" pattern — if a field is empty string in the
-	// request, we don't touch the existing value in the DB.
 	if req.Name != "" {
 		company.Name = req.Name
 	}
@@ -116,9 +108,6 @@ func (s *companyService) Delete(id uint) error {
 	return s.companyRepo.Delete(id)
 }
 
-// toCompanyResponse maps a model.Company to dto.CompanyResponse.
-// Centralizing this mapping ensures the response shape is consistent
-// everywhere companies are returned.
 func toCompanyResponse(c *model.Company) *dto.CompanyResponse {
 	return &dto.CompanyResponse{
 		ID:          c.ID,
